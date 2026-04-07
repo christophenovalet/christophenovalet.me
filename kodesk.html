@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KODESK - From MVP to MAP</title>
+    <meta name="description" content="Fractional CTO & AI Product Builder. From idea to production-ready product in weeks, not months.">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --black: #0a0a0a;
+            --white: #ffffff;
+            --gray-100: #f5f5f5;
+            --gray-300: #d4d4d4;
+            --gray-500: #737373;
+            --gray-700: #404040;
+        }
+
+        html { scroll-behavior: auto; }
+
+        body {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 400;
+            color: var(--black);
+            background: var(--white);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .left {
+            width: 45%;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow: hidden;
+            background: var(--white);
+        }
+
+        .left canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .right {
+            width: 55%;
+            min-height: 100vh;
+        }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 120px 80px;
+            position: relative;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 5vw, 5.5rem);
+            font-weight: 900;
+            line-height: 1.0;
+            letter-spacing: -0.03em;
+            margin-bottom: 32px;
+        }
+
+        h2 {
+            font-size: clamp(2.2rem, 3.5vw, 3.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 32px;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+            font-weight: 300;
+            line-height: 1.6;
+            color: var(--gray-700);
+            max-width: 520px;
+            margin-bottom: 48px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 40px;
+            font-family: 'Satoshi', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: 2px solid var(--black);
+            color: var(--black);
+            background: none;
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .clients-bar {
+            margin-top: 80px;
+            padding-top: 32px;
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .clients-bar span {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray-500);
+        }
+
+        .clients-list {
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--gray-500);
+            letter-spacing: 0.05em;
+        }
+
+        .problem-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            margin-top: 48px;
+        }
+
+        .problem-item {
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+        .problem-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .problem-item h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .problem-item p {
+            font-size: 0.95rem;
+            color: var(--gray-700);
+            line-height: 1.6;
+            max-width: 480px;
+        }
+
+        .solution-text {
+            font-size: clamp(1.05rem, 1.3vw, 1.2rem);
+            line-height: 1.7;
+            color: var(--gray-700);
+            max-width: 520px;
+        }
+
+        .solution-text p + p {
+            margin-top: 20px;
+        }
+
+        .solution-list {
+            list-style: none;
+            margin-top: 24px;
+            padding: 0;
+        }
+
+        .solution-list li {
+            padding: 8px 0;
+            font-size: 0.95rem;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .solution-list li::before {
+            content: "-";
+            margin-right: 12px;
+            color: var(--gray-500);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px 40px;
+            margin-top: 48px;
+        }
+
+        .service-item h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .service-item p {
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            line-height: 1.6;
+        }
+
+        .service-for {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .stages-grid {
+            margin-top: 48px;
+        }
+
+        .stage-row {
+            display: flex;
+            align-items: baseline;
+            padding: 24px 0;
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+        .stage-row:first-child {
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .stage-name {
+            font-size: 1.4rem;
+            font-weight: 900;
+            width: 80px;
+            flex-shrink: 0;
+        }
+
+        .stage-desc {
+            flex: 1;
+            font-size: 0.95rem;
+            color: var(--gray-700);
+        }
+
+        .stage-time {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--gray-500);
+            text-align: right;
+            width: 100px;
+            flex-shrink: 0;
+        }
+
+        .process-steps {
+            margin-top: 48px;
+            counter-reset: step;
+        }
+
+        .process-step {
+            padding: 32px 0;
+            border-bottom: 1px solid var(--gray-300);
+            counter-increment: step;
+        }
+
+        .process-step:first-child {
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .process-step h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .process-step h3::before {
+            content: counter(step, decimal-leading-zero) " ";
+            color: var(--gray-500);
+            font-weight: 400;
+        }
+
+        .process-step p {
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            line-height: 1.6;
+            max-width: 480px;
+            margin-top: 4px;
+        }
+
+        .work-grid {
+            margin-top: 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+        }
+
+        .work-item {
+            padding-bottom: 48px;
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+        .work-item:last-child {
+            border-bottom: none;
+        }
+
+        .work-role {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            margin-bottom: 8px;
+        }
+
+        .work-item h3 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .work-item p {
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            line-height: 1.6;
+            max-width: 480px;
+        }
+
+        .work-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .work-tech span {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 12px;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-500);
+        }
+
+        .contact-block {
+            max-width: 520px;
+        }
+
+        .contact-block p {
+            font-size: 1.1rem;
+            color: var(--gray-700);
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        .contact-links {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 48px;
+        }
+
+        .contact-link {
+            text-decoration: none;
+            color: var(--black);
+            font-size: 0.95rem;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--gray-300);
+            display: flex;
+            justify-content: space-between;
+            transition: color 0.2s;
+        }
+
+        .contact-link:hover { color: var(--gray-500); }
+
+        .contact-link-label {
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.8rem;
+        }
+
+        .contact-location {
+            margin-top: 48px;
+            font-size: 0.85rem;
+            color: var(--gray-500);
+        }
+
+        .testimonial {
+            margin-top: 64px;
+            padding-top: 40px;
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .testimonial blockquote {
+            font-size: 1rem;
+            font-weight: 300;
+            font-style: italic;
+            line-height: 1.7;
+            color: var(--gray-700);
+            max-width: 480px;
+        }
+
+        .testimonial cite {
+            display: block;
+            margin-top: 16px;
+            font-size: 0.8rem;
+            font-style: normal;
+            font-weight: 500;
+            color: var(--gray-500);
+        }
+
+        .scroll-progress {
+            position: fixed;
+            bottom: 40px;
+            left: 22.5%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .scroll-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gray-300);
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .scroll-dot.active {
+            background: var(--black);
+            transform: scale(1.4);
+        }
+
+        .section-divider {
+            width: 40px;
+            height: 1px;
+            background: var(--gray-300);
+            margin-bottom: 32px;
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <div class="left">
+        <canvas id="three-canvas"></canvas>
+    </div>
+    <div class="right">
+        <section class="section" data-shape="0">
+            <div class="section-label">KODESK</div>
+            <h1>From MVP<br>to MAP.</h1>
+            <p class="subtitle">One senior. Full product. I take your idea from validation to production-ready product in weeks, not months. 29 years of full-spectrum engineering, AI-first delivery, zero agency overhead.</p>
+            <a href="#contact" class="btn">Book a free call</a>
+            <div class="clients-bar">
+                <span>Trusted by</span>
+                <p class="clients-list">Carrefour / McKinsey / EVS Broadcast / NATO / Roche / Eli Lilly</p>
+            </div>
+        </section>
+
+        <section class="section" data-shape="1">
+            <div class="section-label">The problem</div>
+            <h2>Three options.<br>None of them great.</h2>
+            <div class="problem-grid">
+                <div class="problem-item">
+                    <h3>MVP builders</h3>
+                    <p>They ship a fragile prototype and disappear. You're left with throwaway code that needs to be rebuilt before it can go to production.</p>
+                </div>
+                <div class="problem-item">
+                    <h3>Agencies</h3>
+                    <p>They charge 50-150K, take 3-6 months, put a salesperson in front and juniors behind. You lose technical control of your own product.</p>
+                </div>
+                <div class="problem-item">
+                    <h3>Hiring a team</h3>
+                    <p>A CTO + 3-5 devs + a designer = 40-60K/month in burn. Before you've even validated the market.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" data-shape="2">
+            <div class="section-label">The answer</div>
+            <h2>One senior who covers the full spectrum.</h2>
+            <div class="solution-text">
+                <p>Strategy, architecture, design, development, deployment, AI integration, scaling. From day one to production. No handoffs, no communication overhead, no junior surprises.</p>
+                <p>What used to take a team of 5-10 people 3-6 months, I deliver solo in 2-6 weeks.</p>
+                <ul class="solution-list">
+                    <li>Zero communication overhead</li>
+                    <li>Zero onboarding and coordination time</li>
+                    <li>AI agents execute under my supervision</li>
+                    <li>One brain holding the entire architecture</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section" data-shape="3">
+            <div class="section-label">Services</div>
+            <h2>What I do.</h2>
+            <div class="services-grid">
+                <div class="service-item">
+                    <h3>Fractional CTO</h3>
+                    <p>Technical leadership without the full-time salary. Architecture, hiring, processes, and actual code.</p>
+                    <p class="service-for">Startups pre-seed to Series A</p>
+                </div>
+                <div class="service-item">
+                    <h3>MVP to MAP</h3>
+                    <p>Your idea, production-ready in weeks. Business analysis, UX, prototyping, development, deployment.</p>
+                    <p class="service-for">Non-tech founders, SMEs</p>
+                </div>
+                <div class="service-item">
+                    <h3>AI Integration</h3>
+                    <p>LLMs in production, not in a drawer. Real integration with real constraints: cost, hallucination, reliability.</p>
+                    <p class="service-for">Companies wanting measurable ROI</p>
+                </div>
+                <div class="service-item">
+                    <h3>Rescue & Scale</h3>
+                    <p>Your vibe-coded prototype needs real engineering. I audit, refactor, and take it to production-grade.</p>
+                    <p class="service-for">Products that need to scale</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" data-shape="4">
+            <div class="section-label">Process</div>
+            <h2>How I work.</h2>
+            <div class="process-steps">
+                <div class="process-step">
+                    <h3>Understand</h3>
+                    <p>Your problem, not your solution. What's the real business need? Who are the users? What does success look like?</p>
+                </div>
+                <div class="process-step">
+                    <h3>Scope & Architect</h3>
+                    <p>Product scope, right tech stack, architecture. Clear roadmap with milestones and timelines.</p>
+                </div>
+                <div class="process-step">
+                    <h3>Build</h3>
+                    <p>AI agents code under my supervision. I review every line, guide the architecture, ensure stability. Product engineering, not vibe coding.</p>
+                </div>
+                <div class="process-step">
+                    <h3>Ship</h3>
+                    <p>Cloud deployment, CI/CD, monitoring. It runs in production, not on a laptop.</p>
+                </div>
+                <div class="process-step">
+                    <h3>Iterate</h3>
+                    <p>Launch is day one, not the finish line. We measure, learn, improve.</p>
+                </div>
+            </div>
+            <div class="stages-grid" style="margin-top:64px">
+                <div class="stage-row"><span class="stage-name">MVP</span><span class="stage-desc">Concept validation, core features</span><span class="stage-time">2-4 weeks</span></div>
+                <div class="stage-row"><span class="stage-name">MMP</span><span class="stage-desc">Sellable, stable, in production</span><span class="stage-time">4-6 weeks</span></div>
+                <div class="stage-row"><span class="stage-name">MLP</span><span class="stage-desc">Polished UX, retention, users love it</span><span class="stage-time">6-10 weeks</span></div>
+                <div class="stage-row"><span class="stage-name">MAP</span><span class="stage-desc">World-class UI, scaling, competitive edge</span><span class="stage-time">10-16 weeks</span></div>
+            </div>
+        </section>
+
+        <section class="section" data-shape="5">
+            <div class="section-label">Work</div>
+            <h2>What I've built.</h2>
+            <div class="work-grid">
+                <div class="work-item">
+                    <div class="work-role">CTO & sole developer - 2023/2026</div>
+                    <h3>Purify</h3>
+                    <p>AI-powered product data platform for Carrefour, Mr Bricolage. Tens of thousands of product sheets processed. Multimodal AI with hallucination control in production.</p>
+                    <div class="work-tech">
+                        <span>.NET</span><span>Elasticsearch</span><span>React</span><span>GCP/GKE</span><span>Claude API</span><span>Gemini</span>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-role">Solo founder & developer</div>
+                    <h3>upScale</h3>
+                    <p>Guitar learning app for scales, modes and improvisation. Interactive fretboard, intelligent backing tracks.</p>
+                    <div class="work-tech">
+                        <span>React</span><span>Capacitor</span><span>Tone.js</span><span>Firebase</span>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-role">Enterprise</div>
+                    <h3>McKinsey, EVS, Elia, NATO</h3>
+                    <p>Complex environments, large-scale architecture, team leadership. Frontend development, UX, cloud platforms.</p>
+                    <div class="work-tech">
+                        <span>.NET</span><span>AngularJS</span><span>TypeScript</span><span>Azure</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial">
+                <blockquote>"When reporting to Christophe no critical question was left unasked; he helped when needed and was always available. His commitment to the project and a hands-on approach to any problem faced made it a real pleasure to work with him."</blockquote>
+                <cite>Nathan Bijnens, CEO at Scrydon (ex-Microsoft)</cite>
+            </div>
+        </section>
+
+        <section class="section" data-shape="6" id="contact">
+            <div class="section-label">Contact</div>
+            <h2>Let's talk.</h2>
+            <div class="contact-block">
+                <p>Got an idea? A prototype that needs real engineering? A product that needs AI? Book a free 30-minute call. No pitch, no slides.</p>
+                <a href="mailto:christophe@whatido.be" class="btn">Get in touch</a>
+                <div class="contact-links">
+                    <a href="mailto:christophe@whatido.be" class="contact-link">
+                        <span class="contact-link-label">Email</span>
+                        <span>christophe@whatido.be</span>
+                    </a>
+                    <a href="https://linkedin.com/in/christophenovalet" target="_blank" rel="noopener" class="contact-link">
+                        <span class="contact-link-label">LinkedIn</span>
+                        <span>christophenovalet</span>
+                    </a>
+                </div>
+                <p class="contact-location">Wallonie, Belgium. Remote worldwide. KODESK SRL.</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="scroll-progress">
+    <div class="scroll-dot active"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas = document.getElementById('three-canvas');
+const leftPanel = document.querySelector('.left');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+
+const camera = new THREE.PerspectiveCamera(35, leftPanel.clientWidth / leftPanel.clientHeight, 0.1, 100);
+camera.position.set(-7.44, 1.23, 1.61);
+camera.lookAt(0, 1, 0);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(leftPanel.clientWidth, leftPanel.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const glassDark = new THREE.MeshPhysicalMaterial({
+    color: 0x111111,
+    opacity: 0.4,
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.02,
+    metalness: 0.1,
+    clearcoat: 1,
+    clearcoatRoughness: 0.01,
+    reflectivity: 1,
+    envMapIntensity: 1.8,
+    side: THREE.DoubleSide,
+});
+
+const glassLight = new THREE.MeshPhysicalMaterial({
+    color: 0x222222,
+    opacity: 0.3,
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.03,
+    metalness: 0.1,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+    reflectivity: 1,
+    envMapIntensity: 1.8,
+    side: THREE.DoubleSide,
+});
+
+const origami = new THREE.Group();
+scene.add(origami);
+
+function clearOrigami() {
+    while (origami.children.length) {
+        const m = origami.children[0];
+        m.geometry.dispose();
+        origami.remove(m);
+    }
+}
+
+function randRange(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+const FACE_COUNT = 5;
+const SHAPE_COUNT = 7;
+const morphShapes = [];
+const morphMeshes = [];
+let morphProgress = 0;
+let morphTarget = 0;
+
+morphShapes.push([
+    [[0,0,0], [-1.8,2.6,0.1], [-0.3,1.2,-0.8]],
+    [[0,0,0], [-1.8,2.6,0.1], [0.8,2.2,0.5]],
+    [[0,0,0], [0.8,2.2,0.5], [2.0,0.8,0.0]],
+    [[0,0,0], [-0.3,1.2,-0.8], [2.0,0.8,0.0]],
+    [[-0.3,1.2,-0.8], [0.8,2.2,0.5], [2.0,0.8,0.0]],
+]);
+
+function generateShape() {
+    const tip = [0, 0, 0];
+    const points = [];
+    for (let i = 0; i < FACE_COUNT + 1; i++) {
+        const angle = (i / (FACE_COUNT + 1)) * Math.PI * 2 + randRange(-0.5, 0.5);
+        const r = randRange(0.6, 2.6);
+        const h = randRange(0.3, 3.4);
+        points.push([Math.cos(angle) * r, h, Math.sin(angle) * r]);
+    }
+    const faces = [];
+    for (let i = 0; i < FACE_COUNT; i++) {
+        faces.push([tip.slice(), points[i].slice(), points[i + 1].slice()]);
+    }
+    return faces;
+}
+
+for (let i = 1; i < SHAPE_COUNT; i++) {
+    morphShapes.push(generateShape());
+}
+
+function buildMorphMeshes() {
+    clearOrigami();
+    morphMeshes.length = 0;
+    const shape = morphShapes[0];
+    for (let i = 0; i < shape.length; i++) {
+        const [v0, v1, v2] = shape[i];
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute([...v0, ...v1, ...v2], 3));
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, i % 2 === 0 ? glassDark : glassLight);
+        mesh.castShadow = true;
+        origami.add(mesh);
+        morphMeshes.push(mesh);
+    }
+}
+
+function updateMorph(progress) {
+    const maxIdx = morphShapes.length - 1;
+    const p = Math.max(0, Math.min(maxIdx, progress));
+    const fromIdx = Math.min(Math.floor(p), maxIdx);
+    const toIdx = Math.min(fromIdx + 1, maxIdx);
+    const t = p - fromIdx;
+    const from = morphShapes[fromIdx];
+    const to = morphShapes[toIdx];
+
+    for (let i = 0; i < morphMeshes.length; i++) {
+        const pos = morphMeshes[i].geometry.attributes.position;
+        for (let v = 0; v < 3; v++) {
+            const fi = from[i][v], ti = to[i][v];
+            pos.array[v * 3]     = fi[0] + (ti[0] - fi[0]) * t;
+            pos.array[v * 3 + 1] = fi[1] + (ti[1] - fi[1]) * t;
+            pos.array[v * 3 + 2] = fi[2] + (ti[2] - fi[2]) * t;
+        }
+        pos.needsUpdate = true;
+        morphMeshes[i].geometry.computeVertexNormals();
+    }
+}
+
+buildMorphMeshes();
+
+// Contact shadow
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width = 1024;
+shadowCanvas.height = 1024;
+const sCtx = shadowCanvas.getContext('2d');
+
+function drawShadow() {
+    const s = 1024;
+    sCtx.clearRect(0, 0, s, s);
+    const cx = s / 2, cy = s / 2;
+    const grad = sCtx.createRadialGradient(cx, cy, 0, cx * 1.3, cy * 0.9, s * 0.35);
+    grad.addColorStop(0, 'rgba(0,0,0,0.7)');
+    grad.addColorStop(0.15, 'rgba(0,0,0,0.56)');
+    grad.addColorStop(0.4, 'rgba(0,0,0,0.28)');
+    grad.addColorStop(0.7, 'rgba(0,0,0,0.07)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    sCtx.save();
+    sCtx.filter = 'blur(30px)';
+    sCtx.translate(cx, cy);
+    sCtx.scale(1.6, 1.0);
+    sCtx.translate(-cx, -cy);
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, s, s);
+    sCtx.restore();
+    shadowTex.needsUpdate = true;
+}
+
+const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+drawShadow();
+
+const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(8, 5),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 1 })
+);
+shadowPlane.rotation.x = -Math.PI / 2;
+shadowPlane.position.set(0, 0.001, 0);
+scene.add(shadowPlane);
+
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(50, 50),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = 0;
+scene.add(ground);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+const d1 = new THREE.DirectionalLight(0xffffff, 1.8);
+d1.position.set(6, 3, 5);
+scene.add(d1);
+const d2 = new THREE.DirectionalLight(0xffffff, 0.7);
+d2.position.set(-5, 2, -3);
+scene.add(d2);
+const d3 = new THREE.DirectionalLight(0xffffff, 0.5);
+d3.position.set(0, 3, -6);
+scene.add(d3);
+
+// Scroll-linked morph
+const sections = document.querySelectorAll('.section[data-shape]');
+const dots = document.querySelectorAll('.scroll-dot');
+
+function getScrollProgress() {
+    const scrollTop = window.scrollY;
+    const viewH = window.innerHeight;
+
+    for (let i = 0; i < sections.length; i++) {
+        const rect = sections[i].getBoundingClientRect();
+        const sectionTop = scrollTop + rect.top;
+        const sectionBottom = sectionTop + rect.height;
+
+        if (scrollTop >= sectionTop && scrollTop < sectionBottom) {
+            const fraction = (scrollTop - sectionTop) / rect.height;
+            return i + fraction;
+        }
+    }
+
+    const lastRect = sections[sections.length - 1].getBoundingClientRect();
+    if (scrollTop >= scrollTop + lastRect.top) return sections.length - 1;
+    return 0;
+}
+
+function updateDots(progress) {
+    const activeIdx = Math.round(progress);
+    dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === activeIdx);
+    });
+}
+
+window.addEventListener('scroll', () => {
+    morphTarget = getScrollProgress();
+    updateDots(morphTarget);
+}, { passive: true });
+
+function animate() {
+    requestAnimationFrame(animate);
+    origami.rotation.y += 0.003;
+    shadowPlane.rotation.z = -origami.rotation.y;
+
+    if (Math.abs(morphProgress - morphTarget) > 0.0001) {
+        morphProgress += (morphTarget - morphProgress) * 0.06;
+        updateMorph(morphProgress);
+    }
+
+    renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+    camera.aspect = leftPanel.clientWidth / leftPanel.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(leftPanel.clientWidth, leftPanel.clientHeight);
+});
+</script>
+</body>
+</html>
