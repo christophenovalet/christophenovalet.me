@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KODESK - From MVP to MAP</title>
+    <title>Christophe Novalet - From MVP to MAP</title>
     <meta name="description" content="Fractional CTO & AI Product Builder. From idea to production-ready product in weeks, not months.">
     <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
     <style>
@@ -429,34 +429,45 @@
             color: var(--gray-500);
         }
 
-        .scroll-progress {
+        .bottom-nav {
             position: fixed;
-            bottom: 40px;
-            left: 22.5%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 8px;
+            bottom: 0;
+            left: 0;
+            right: 0;
             z-index: 10;
+            display: flex;
+            justify-content: center;
+            padding: 20px 0;
+            background: linear-gradient(transparent, rgba(255,255,255,0.95) 40%);
+            pointer-events: none;
         }
 
-        .scroll-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--gray-300);
-            transition: background 0.3s, transform 0.3s;
+        .bottom-nav-inner {
+            display: flex;
+            gap: 4px;
+            pointer-events: auto;
         }
 
-        .scroll-dot.active {
+        .bottom-nav a {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--gray-500);
+            padding: 8px 14px;
+            border-radius: 3px;
+            transition: color 0.3s, background 0.3s;
+            white-space: nowrap;
+        }
+
+        .bottom-nav a:hover {
+            color: var(--black);
+        }
+
+        .bottom-nav a.active {
+            color: var(--white);
             background: var(--black);
-            transform: scale(1.4);
-        }
-
-        .section-divider {
-            width: 40px;
-            height: 1px;
-            background: var(--gray-300);
-            margin-bottom: 32px;
         }
     </style>
 </head>
@@ -466,10 +477,10 @@
         <canvas id="three-canvas"></canvas>
     </div>
     <div class="right">
-        <section class="section" data-shape="0">
-            <div class="section-label">KODESK</div>
-            <h1>From MVP<br>to MAP.</h1>
-            <p class="subtitle">One senior. Full product. I take your idea from validation to production-ready product in weeks, not months. 29 years of full-spectrum engineering, AI-first delivery, zero agency overhead.</p>
+        <section class="section" data-shape="0" id="home">
+            <div class="section-label">Christophe Novalet</div>
+            <h1>Human craft.<br>AI speed.</h1>
+            <p class="subtitle">I take your idea from validation to production-ready product in weeks, not months. 29 years of full-spectrum engineering, AI-first delivery, zero overhead.</p>
             <a href="#contact" class="btn">Book a free call</a>
             <div class="clients-bar">
                 <span>Trusted by</span>
@@ -477,7 +488,7 @@
             </div>
         </section>
 
-        <section class="section" data-shape="1">
+        <section class="section" data-shape="1" id="problem">
             <div class="section-label">The problem</div>
             <h2>Three options.<br>None of them great.</h2>
             <div class="problem-grid">
@@ -496,22 +507,22 @@
             </div>
         </section>
 
-        <section class="section" data-shape="2">
+        <section class="section" data-shape="2" id="answer">
             <div class="section-label">The answer</div>
             <h2>One senior who covers the full spectrum.</h2>
             <div class="solution-text">
-                <p>Strategy, architecture, design, development, deployment, AI integration, scaling. From day one to production. No handoffs, no communication overhead, no junior surprises.</p>
-                <p>What used to take a team of 5-10 people 3-6 months, I deliver solo in 2-6 weeks.</p>
+                <p>One person. Strategy, design, development, deployment, AI, scaling. From day one to production. No handoffs, no communication overhead, no junior surprises.</p>
+                <p>What used to take a team of 5-10 people 3-6 months, I deliver solo in 2-6 weeks. Not because I'm 10x faster, but because:</p>
                 <ul class="solution-list">
-                    <li>Zero communication overhead</li>
+                    <li>Zero communication overhead (no dailies, no sprints, no Jira)</li>
                     <li>Zero onboarding and coordination time</li>
-                    <li>AI agents execute under my supervision</li>
-                    <li>One brain holding the entire architecture</li>
+                    <li>I build and manage custom AI agents that do the heavy lifting</li>
+                    <li>One brain holding the entire product vision</li>
                 </ul>
             </div>
         </section>
 
-        <section class="section" data-shape="3">
+        <section class="section" data-shape="3" id="services">
             <div class="section-label">Services</div>
             <h2>What I do.</h2>
             <div class="services-grid">
@@ -526,9 +537,9 @@
                     <p class="service-for">Non-tech founders, SMEs</p>
                 </div>
                 <div class="service-item">
-                    <h3>AI Integration</h3>
-                    <p>LLMs in production, not in a drawer. Real integration with real constraints: cost, hallucination, reliability.</p>
-                    <p class="service-for">Companies wanting measurable ROI</p>
+                    <h3>AI Integration & Automation</h3>
+                    <p>Custom AI agents that handle repetitive work your team does manually. Process audit to find where AI saves the most time and money.</p>
+                    <p class="service-for">Companies wanting concrete results, not a PoC</p>
                 </div>
                 <div class="service-item">
                     <h3>Rescue & Scale</h3>
@@ -538,7 +549,7 @@
             </div>
         </section>
 
-        <section class="section" data-shape="4">
+        <section class="section" data-shape="4" id="process">
             <div class="section-label">Process</div>
             <h2>How I work.</h2>
             <div class="process-steps">
@@ -571,7 +582,7 @@
             </div>
         </section>
 
-        <section class="section" data-shape="5">
+        <section class="section" data-shape="5" id="work">
             <div class="section-label">Work</div>
             <h2>What I've built.</h2>
             <div class="work-grid">
@@ -628,15 +639,17 @@
     </div>
 </div>
 
-<div class="scroll-progress">
-    <div class="scroll-dot active"></div>
-    <div class="scroll-dot"></div>
-    <div class="scroll-dot"></div>
-    <div class="scroll-dot"></div>
-    <div class="scroll-dot"></div>
-    <div class="scroll-dot"></div>
-    <div class="scroll-dot"></div>
-</div>
+<nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+        <a href="#home" class="active">Home</a>
+        <a href="#problem">Problem</a>
+        <a href="#answer">Answer</a>
+        <a href="#services">Services</a>
+        <a href="#process">Process</a>
+        <a href="#work">Work</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
 
 <script type="importmap">
 {
@@ -844,40 +857,43 @@ const d3 = new THREE.DirectionalLight(0xffffff, 0.5);
 d3.position.set(0, 3, -6);
 scene.add(d3);
 
-// Scroll-linked morph
+// Scroll-linked morph + nav
 const sections = document.querySelectorAll('.section[data-shape]');
-const dots = document.querySelectorAll('.scroll-dot');
+const navLinks = document.querySelectorAll('.bottom-nav a');
 
 function getScrollProgress() {
     const scrollTop = window.scrollY;
-    const viewH = window.innerHeight;
-
     for (let i = 0; i < sections.length; i++) {
         const rect = sections[i].getBoundingClientRect();
         const sectionTop = scrollTop + rect.top;
         const sectionBottom = sectionTop + rect.height;
-
         if (scrollTop >= sectionTop && scrollTop < sectionBottom) {
-            const fraction = (scrollTop - sectionTop) / rect.height;
-            return i + fraction;
+            return i + (scrollTop - sectionTop) / rect.height;
         }
     }
-
-    const lastRect = sections[sections.length - 1].getBoundingClientRect();
-    if (scrollTop >= scrollTop + lastRect.top) return sections.length - 1;
-    return 0;
+    return sections.length - 1;
 }
 
-function updateDots(progress) {
+function updateNav(progress) {
     const activeIdx = Math.round(progress);
-    dots.forEach((dot, i) => {
-        dot.classList.toggle('active', i === activeIdx);
+    navLinks.forEach((link, i) => {
+        link.classList.toggle('active', i === activeIdx);
     });
 }
 
+navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+});
+
 window.addEventListener('scroll', () => {
     morphTarget = getScrollProgress();
-    updateDots(morphTarget);
+    updateNav(morphTarget);
 }, { passive: true });
 
 function animate() {
