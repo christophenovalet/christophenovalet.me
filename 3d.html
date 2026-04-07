@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Origami Test</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { background: #f0f0f0; overflow: hidden; }
+        canvas { display: block; }
+        #cam-btn {
+            position: fixed; top: 16px; left: 16px; z-index: 10;
+            padding: 8px 16px; font: 13px/1 sans-serif;
+            background: #111; color: #fff; border: none; border-radius: 4px;
+            cursor: pointer; user-select: none;
+        }
+        #cam-btn.active { background: #f7931e; }
+        #shadow-panel {
+            display: none; position: fixed; top: 50px; left: 16px; z-index: 10;
+            background: rgba(0,0,0,0.85); color: #fff; padding: 12px 16px;
+            border-radius: 6px; font: 12px/1.8 monospace; min-width: 260px;
+        }
+        #shadow-panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        #shadow-panel input[type=range] { width: 120px; }
+        #shadow-panel span.val { min-width: 40px; text-align: right; }
+        #shadow-panel button { margin-top: 8px; padding: 4px 10px; font: 12px monospace; background: #f7931e; color: #fff; border: none; border-radius: 3px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<button id="cam-btn">camera mode</button>
+<div id="shadow-panel">
+    <label>opacity <input type="range" id="s-opacity" min="0" max="1" step="0.01" value="0.7"> <span class="val">0.7</span></label>
+    <label>spread X <input type="range" id="s-scaleX" min="0.5" max="3" step="0.05" value="1.6"> <span class="val">1.6</span></label>
+    <label>spread Y <input type="range" id="s-scaleY" min="0.5" max="3" step="0.05" value="1.0"> <span class="val">1.0</span></label>
+    <label>size <input type="range" id="s-size" min="2" max="15" step="0.5" value="8"> <span class="val">8</span></label>
+    <label>offset X <input type="range" id="s-offX" min="-2" max="2" step="0.05" value="0"> <span class="val">0</span></label>
+    <label>offset Z <input type="range" id="s-offZ" min="-2" max="2" step="0.05" value="0"> <span class="val">0</span></label>
+    <label>grad center X <input type="range" id="s-gcx" min="0.5" max="1.5" step="0.05" value="1.3"> <span class="val">1.3</span></label>
+    <label>grad center Y <input type="range" id="s-gcy" min="0.5" max="1.5" step="0.05" value="0.9"> <span class="val">0.9</span></label>
+    <label>darkness <input type="range" id="s-dark" min="0.1" max="1" step="0.01" value="0.7"> <span class="val">0.7</span></label>
+    <hr style="border:none;border-top:1px solid #555;margin:8px 0">
+    <div style="color:#f7931e;margin-bottom:4px">material</div>
+    <label>opacity <input type="range" id="m-opacity" min="0.05" max="1" step="0.01" value="0.4"> <span class="val">0.4</span></label>
+    <label>roughness <input type="range" id="m-roughness" min="0" max="1" step="0.01" value="0.02"> <span class="val">0.02</span></label>
+    <label>metalness <input type="range" id="m-metalness" min="0" max="1" step="0.01" value="0.1"> <span class="val">0.1</span></label>
+    <label>clearcoat <input type="range" id="m-clearcoat" min="0" max="1" step="0.01" value="1"> <span class="val">1</span></label>
+    <label>reflectivity <input type="range" id="m-reflectivity" min="0" max="1" step="0.01" value="1"> <span class="val">1</span></label>
+    <label>envMap <input type="range" id="m-envmap" min="0" max="5" step="0.1" value="1.8"> <span class="val">1.8</span></label>
+    <label>color <input type="range" id="m-color" min="0" max="255" step="1" value="17"> <span class="val">17</span></label>
+    <button id="s-copy">copy values</button>
+</div>
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+
+const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(-1.08, 0.37, 7.51);
+camera.lookAt(0, 1, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.target.set(0, 1, 0);
+controls.enabled = false;
+
+let camMode = false;
+const camBtn = document.getElementById('cam-btn');
+camBtn.addEventListener('click', () => {
+    camMode = !camMode;
+    controls.enabled = camMode;
+    camBtn.classList.toggle('active', camMode);
+    document.getElementById('shadow-panel').style.display = camMode ? 'block' : 'none';
+    if (camMode) {
+        camBtn.textContent = 'end (copy values)';
+    } else {
+        const val = `camera.position.set(${camera.position.x.toFixed(2)}, ${camera.position.y.toFixed(2)}, ${camera.position.z.toFixed(2)});\ncontrols.target.set(${controls.target.x.toFixed(2)}, ${controls.target.y.toFixed(2)}, ${controls.target.z.toFixed(2)});`;
+        navigator.clipboard.writeText(val);
+        camBtn.textContent = 'copied!';
+        console.log(val);
+        setTimeout(() => { camBtn.textContent = 'camera mode'; }, 1500);
+    }
+});
+
+// --- Glass materials (opacity-based for face-to-face transparency) ---
+const glassDark = new THREE.MeshPhysicalMaterial({
+    color: 0x111111,
+    opacity: 0.4,
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.02,
+    metalness: 0.1,
+    clearcoat: 1,
+    clearcoatRoughness: 0.01,
+    reflectivity: 1,
+    envMapIntensity: 1.8,
+    side: THREE.DoubleSide,
+});
+
+const glassLight = new THREE.MeshPhysicalMaterial({
+    color: 0x222222,
+    opacity: 0.3,
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.03,
+    metalness: 0.1,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+    reflectivity: 1,
+    envMapIntensity: 1.8,
+    side: THREE.DoubleSide,
+});
+
+// --- Origami shape ---
+// Tip at (0, 0, 0), shape opens upward like the reference image
+const origami = new THREE.Group();
+
+// Left wing - upper face (facing camera more)
+const g1 = new THREE.BufferGeometry();
+g1.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 0, 0,        // tip (touches ground)
+    -1.8, 2.6, 0.1, // top-left
+    -0.3, 1.2, -0.8, // fold crease mid
+], 3));
+g1.computeVertexNormals();
+
+// Left wing - lower face
+const g2 = new THREE.BufferGeometry();
+g2.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 0, 0,
+    -0.3, 1.2, -0.8,
+    -1.8, 2.6, 0.1,
+], 3));
+g2.computeVertexNormals();
+
+// Right panel - top
+const g3 = new THREE.BufferGeometry();
+g3.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 0, 0,
+    -1.8, 2.6, 0.1,
+    0.8, 2.2, 0.5,
+], 3));
+g3.computeVertexNormals();
+
+// Right panel - bottom/right
+const g4 = new THREE.BufferGeometry();
+g4.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 0, 0,
+    0.8, 2.2, 0.5,
+    2.0, 0.8, 0.0,
+], 3));
+g4.computeVertexNormals();
+
+// Bottom right face
+const g5 = new THREE.BufferGeometry();
+g5.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 0, 0,
+    -0.3, 1.2, -0.8,
+    2.0, 0.8, 0.0,
+], 3));
+g5.computeVertexNormals();
+
+// Connecting face
+const g6 = new THREE.BufferGeometry();
+g6.setAttribute('position', new THREE.Float32BufferAttribute([
+    -0.3, 1.2, -0.8,
+    0.8, 2.2, 0.5,
+    2.0, 0.8, 0.0,
+], 3));
+g6.computeVertexNormals();
+
+const meshes = [
+    new THREE.Mesh(g1, glassLight),
+    new THREE.Mesh(g3, glassDark),
+    new THREE.Mesh(g4, glassLight),
+    new THREE.Mesh(g5, glassDark),
+    new THREE.Mesh(g6, glassLight),
+];
+
+meshes.forEach(m => {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    origami.add(m);
+});
+
+scene.add(origami);
+
+// --- Contact shadow texture (canvas generated) ---
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width = 512;
+shadowCanvas.height = 512;
+
+function updateShadowTexture(darkness, gcx, gcy, scaleX, scaleY) {
+    const size = 512;
+    const ctx = shadowCanvas.getContext('2d');
+    ctx.clearRect(0, 0, size, size);
+    const cx = size / 2;
+    const cy = size / 2;
+
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx * gcx, cy * gcy, size * 0.5);
+    grad.addColorStop(0, `rgba(0, 0, 0, ${darkness})`);
+    grad.addColorStop(0.08, `rgba(0, 0, 0, ${darkness * 0.7})`);
+    grad.addColorStop(0.2, `rgba(0, 0, 0, ${darkness * 0.35})`);
+    grad.addColorStop(0.45, `rgba(0, 0, 0, ${darkness * 0.11})`);
+    grad.addColorStop(0.75, `rgba(0, 0, 0, ${darkness * 0.02})`);
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scaleX, scaleY);
+    ctx.translate(-cx, -cy);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    ctx.restore();
+
+    shadowTex.needsUpdate = true;
+}
+
+const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+updateShadowTexture(0.7, 1.3, 0.9, 1.6, 1.0);
+
+const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(8, 5),
+    new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 1,
+    })
+);
+shadowPlane.rotation.x = -Math.PI / 2;
+shadowPlane.position.set(0, 0.001, 0);
+scene.add(shadowPlane);
+
+// --- Shadow sliders ---
+const sliders = {};
+['opacity', 'scaleX', 'scaleY', 'size', 'offX', 'offZ', 'gcx', 'gcy', 'dark'].forEach(id => {
+    const el = document.getElementById('s-' + id);
+    const valEl = el.parentElement.querySelector('.val');
+    sliders[id] = el;
+    el.addEventListener('input', () => {
+        valEl.textContent = el.value;
+        applyShadowParams();
+    });
+});
+
+function applyShadowParams() {
+    const sx = parseFloat(sliders.scaleX.value);
+    const sy = parseFloat(sliders.scaleY.value);
+    const sz = parseFloat(sliders.size.value);
+    const gcx = parseFloat(sliders.gcx.value);
+    const gcy = parseFloat(sliders.gcy.value);
+    const dark = parseFloat(sliders.dark.value);
+    const offX = parseFloat(sliders.offX.value);
+    const offZ = parseFloat(sliders.offZ.value);
+
+    updateShadowTexture(dark, gcx, gcy, sx, sy);
+    shadowPlane.geometry.dispose();
+    shadowPlane.geometry = new THREE.PlaneGeometry(sz, sz * 0.625);
+    shadowPlane.position.set(offX, 0.001, offZ);
+}
+
+// --- Material sliders ---
+const matSliders = {};
+['opacity', 'roughness', 'metalness', 'clearcoat', 'reflectivity', 'envmap', 'color'].forEach(id => {
+    const el = document.getElementById('m-' + id);
+    const valEl = el.parentElement.querySelector('.val');
+    matSliders[id] = el;
+    el.addEventListener('input', () => {
+        valEl.textContent = el.value;
+        applyMatParams();
+    });
+});
+
+function applyMatParams() {
+    const o = parseFloat(matSliders.opacity.value);
+    const r = parseFloat(matSliders.roughness.value);
+    const m = parseFloat(matSliders.metalness.value);
+    const cc = parseFloat(matSliders.clearcoat.value);
+    const ref = parseFloat(matSliders.reflectivity.value);
+    const env = parseFloat(matSliders.envmap.value);
+    const c = parseInt(matSliders.color.value);
+
+    [glassDark, glassLight].forEach((mat, i) => {
+        mat.opacity = i === 0 ? o : o * 0.75;
+        mat.roughness = r;
+        mat.metalness = m;
+        mat.clearcoat = cc;
+        mat.clearcoatRoughness = r;
+        mat.reflectivity = ref;
+        mat.envMapIntensity = env;
+        const cv = i === 0 ? c : Math.min(255, c + 20);
+        mat.color.setRGB(cv / 255, cv / 255, cv / 255);
+        mat.needsUpdate = true;
+    });
+}
+
+document.getElementById('s-copy').addEventListener('click', () => {
+    const vals = { shadow: {}, material: {} };
+    Object.entries(sliders).forEach(([k, el]) => vals.shadow[k] = el.value);
+    Object.entries(matSliders).forEach(([k, el]) => vals.material[k] = el.value);
+    navigator.clipboard.writeText(JSON.stringify(vals, null, 2));
+    document.getElementById('s-copy').textContent = 'copied!';
+    setTimeout(() => document.getElementById('s-copy').textContent = 'copy values', 1500);
+});
+
+// --- Ground ---
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(50, 50),
+    new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.3,
+        metalness: 0,
+    })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = 0;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Shadow-receiving plane (for the cast shadow from the light)
+const shadowGround = new THREE.Mesh(
+    new THREE.PlaneGeometry(50, 50),
+    new THREE.ShadowMaterial({ opacity: 0.2 })
+);
+shadowGround.rotation.x = -Math.PI / 2;
+shadowGround.position.y = 0.002;
+shadowGround.receiveShadow = true;
+scene.add(shadowGround);
+
+// --- Lighting ---
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.8);
+dirLight.position.set(6, 3, 5);
+dirLight.castShadow = false;
+scene.add(dirLight);
+
+const fillLight = new THREE.DirectionalLight(0xffffff, 0.7);
+fillLight.position.set(-5, 2, -3);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xffffff, 0.5);
+rimLight.position.set(0, 3, -6);
+scene.add(rimLight);
+
+// --- Animation ---
+function animate() {
+    requestAnimationFrame(animate);
+    origami.rotation.y += 0.003;
+    // Shadow follows rotation
+    shadowPlane.rotation.z = -origami.rotation.y;
+    controls.update();
+    renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

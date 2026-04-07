@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Plexi Test</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { background: #fff; overflow: hidden; }
+        canvas { display: block; }
+        #cam-btn {
+            position: fixed; top: 16px; left: 16px; z-index: 10;
+            padding: 8px 16px; font: 13px/1 sans-serif;
+            background: #111; color: #fff; border: none; border-radius: 4px;
+            cursor: pointer; user-select: none;
+        }
+        #cam-btn.active { background: #f7931e; }
+    </style>
+</head>
+<body>
+<button id="cam-btn">camera mode</button>
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf8f8f8);
+
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 5, 8);
+camera.lookAt(0, 1, 0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.target.set(0, 1, 0);
+
+const camBtn = document.getElementById('cam-btn');
+camBtn.addEventListener('click', () => {
+    const active = camBtn.classList.toggle('active');
+    if (active) {
+        camBtn.textContent = 'end (copy values)';
+    } else {
+        const val = `camera.position.set(${camera.position.x.toFixed(2)}, ${camera.position.y.toFixed(2)}, ${camera.position.z.toFixed(2)});\ncontrols.target.set(${controls.target.x.toFixed(2)}, ${controls.target.y.toFixed(2)}, ${controls.target.z.toFixed(2)});`;
+        navigator.clipboard.writeText(val);
+        camBtn.textContent = 'copied!';
+        console.log(val);
+        setTimeout(() => { camBtn.textContent = 'camera mode'; }, 1500);
+    }
+});
+
+// --- Plexi: opacity-based transparency + env reflections ---
+function createPlexiMat(color, opacity = 0.5) {
+    return new THREE.MeshPhysicalMaterial({
+        color: color,
+        opacity: opacity,
+        transparent: true,
+        depthWrite: false,
+        roughness: 0.02,
+        metalness: 0.0,
+        clearcoat: 1,
+        clearcoatRoughness: 0.02,
+        reflectivity: 1,
+        envMapIntensity: 0.8,
+        side: THREE.DoubleSide,
+    });
+}
+
+// --- Sheets ---
+// Yellow-green triangle
+const triShape = new THREE.Shape([
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(1.2, 3.2),
+    new THREE.Vector2(-1.2, 3.2),
+]);
+const triMesh = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(triShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 }),
+    createPlexiMat(new THREE.Color(0xccff00), 0.7)
+);
+triMesh.position.set(0, 0, 0);
+triMesh.renderOrder = 2;
+scene.add(triMesh);
+
+// Blue square
+const blueMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(2.8, 2.8, 0.08),
+    createPlexiMat(new THREE.Color(0x0044ff), 0.7)
+);
+blueMesh.position.set(-0.8, 1.4, -0.3);
+blueMesh.rotation.set(0.1, 0.3, -0.15);
+blueMesh.renderOrder = 1;
+scene.add(blueMesh);
+
+// Magenta square
+const magMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 2.4, 0.08),
+    createPlexiMat(new THREE.Color(0xff00ff), 0.7)
+);
+magMesh.position.set(0.6, 1.8, -0.6);
+magMesh.rotation.set(-0.2, -0.4, 0.1);
+magMesh.renderOrder = 0;
+scene.add(magMesh);
+
+// Orange square
+const orangeMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 2.6, 0.08),
+    createPlexiMat(new THREE.Color(0xff6600), 0.7)
+);
+orangeMesh.position.set(0.3, 1.6, -0.8);
+orangeMesh.rotation.set(0.15, 0.5, 0.2);
+orangeMesh.renderOrder = 0;
+scene.add(orangeMesh);
+
+// Small magenta triangle
+const triShape2 = new THREE.Shape([
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(1, 1.5),
+    new THREE.Vector2(-0.8, 0.4),
+]);
+const triMesh2 = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(triShape2, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 }),
+    createPlexiMat(new THREE.Color(0xff00cc), 0.75)
+);
+triMesh2.position.set(1.2, 0, 0.5);
+triMesh2.rotation.set(0, -0.3, -0.1);
+triMesh2.renderOrder = 3;
+scene.add(triMesh2);
+
+// --- Ground ---
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(30, 30),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.renderOrder = -1;
+scene.add(ground);
+
+// --- Lighting ---
+scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+
+const mainLight = new THREE.DirectionalLight(0xffffff, 2.5);
+mainLight.position.set(5, 8, 6);
+scene.add(mainLight);
+
+const backLight = new THREE.DirectionalLight(0xffffff, 1);
+backLight.position.set(-3, 5, -4);
+scene.add(backLight);
+
+// Colored point lights to fake caustics on the ground
+const causticsBlue = new THREE.PointLight(0x0044ff, 3, 4, 2);
+causticsBlue.position.set(-0.8, 0.1, 0.5);
+scene.add(causticsBlue);
+
+const causticsGreen = new THREE.PointLight(0x88ee00, 2, 4, 2);
+causticsGreen.position.set(0, 0.1, 0.8);
+scene.add(causticsGreen);
+
+const causticsMag = new THREE.PointLight(0xcc33cc, 1.5, 3, 2);
+causticsMag.position.set(0.8, 0.1, 0.8);
+scene.add(causticsMag);
+
+const causticsOrange = new THREE.PointLight(0xff8800, 1.5, 3, 2);
+causticsOrange.position.set(0.5, 0.1, 0.3);
+scene.add(causticsOrange);
+
+// --- Animate ---
+function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
