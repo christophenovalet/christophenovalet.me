@@ -469,9 +469,74 @@
             color: var(--white);
             background: var(--black);
         }
+
+        #edit-panel {
+            display: none; position: fixed; top: 10px; left: 10px; z-index: 100; cursor: move;
+            background: rgba(0,0,0,0.9); color: #fff; padding: 12px 16px;
+            border-radius: 6px; font: 11px/1.8 monospace; min-width: 280px;
+            max-height: 90vh; overflow-y: auto;
+        }
+        #edit-panel input[type=range], #edit-panel button { cursor: default; }
+        #edit-panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        #edit-panel input[type=range] { width: 110px; }
+        #edit-panel span.v { min-width: 36px; text-align: right; font-size: 10px; }
+        #edit-panel .sep { border: none; border-top: 1px solid #444; margin: 6px 0; }
+        #edit-panel .cat { color: #f7931e; margin-bottom: 2px; font-weight: bold; }
+        #edit-panel button { margin-top: 6px; padding: 4px 10px; font: 11px monospace; background: #f7931e; color: #fff; border: none; border-radius: 3px; cursor: pointer; }
+        #edit-btn {
+            position: fixed; top: 10px; left: 10px; z-index: 99;
+            padding: 6px 14px; font: 12px/1 monospace;
+            background: #111; color: #fff; border: none; border-radius: 4px;
+            cursor: pointer;
+        }
+        #edit-btn.active { background: #f7931e; }
     </style>
 </head>
 <body>
+<button id="edit-btn">C = edit</button>
+<div id="edit-panel">
+    <div class="cat">camera</div>
+    <label>pos X <input type="range" id="e-camX" min="-15" max="5" step="0.1" value="-9.83"> <span class="v">-9.83</span></label>
+    <label>pos Y <input type="range" id="e-camY" min="-2" max="8" step="0.1" value="1.50"> <span class="v">1.50</span></label>
+    <label>pos Z <input type="range" id="e-camZ" min="-10" max="10" step="0.1" value="1.59"> <span class="v">1.59</span></label>
+    <hr class="sep">
+    <div class="cat">material</div>
+    <label>opacity <input type="range" id="e-opacity" min="0.05" max="1" step="0.01" value="0.55"> <span class="v">0.55</span></label>
+    <label>roughness <input type="range" id="e-roughness" min="0" max="1" step="0.01" value="0.24"> <span class="v">0.24</span></label>
+    <label>metalness <input type="range" id="e-metalness" min="0" max="1" step="0.01" value="0.65"> <span class="v">0.65</span></label>
+    <label>clearcoat <input type="range" id="e-clearcoat" min="0" max="1" step="0.01" value="0.77"> <span class="v">0.77</span></label>
+    <label>reflectivity <input type="range" id="e-reflectivity" min="0" max="1" step="0.01" value="1"> <span class="v">1</span></label>
+    <label>envMap <input type="range" id="e-envmap" min="0" max="10" step="0.1" value="4.9"> <span class="v">4.9</span></label>
+    <label>color <input type="range" id="e-color" min="0" max="255" step="1" value="30"> <span class="v">30</span></label>
+    <hr class="sep">
+    <div class="cat">shadow</div>
+    <label>opacity <input type="range" id="e-sopacity" min="0" max="1" step="0.01" value="0.73"> <span class="v">0.73</span></label>
+    <label>size X <input type="range" id="e-ssizeX" min="1" max="20" step="0.5" value="4.5"> <span class="v">4.5</span></label>
+    <label>size Y <input type="range" id="e-ssizeY" min="1" max="10" step="0.5" value="2.5"> <span class="v">2.5</span></label>
+    <label>darkness <input type="range" id="e-sdark" min="0.1" max="1" step="0.01" value="0.91"> <span class="v">0.91</span></label>
+    <label>blur <input type="range" id="e-sblur" min="0" max="80" step="1" value="38"> <span class="v">38</span></label>
+    <label>scale X <input type="range" id="e-sscaleX" min="0.3" max="3" step="0.05" value="0.65"> <span class="v">0.65</span></label>
+    <label>scale Y <input type="range" id="e-sscaleY" min="0.3" max="3" step="0.05" value="0.55"> <span class="v">0.55</span></label>
+    <label>light dir X <input type="range" id="e-scenterX" min="-0.5" max="0.5" step="0.01" value="0.21"> <span class="v">0.21</span></label>
+    <label>light dir Y <input type="range" id="e-scenterY" min="-0.5" max="0.5" step="0.01" value="0.03"> <span class="v">0.03</span></label>
+    <label>core size <input type="range" id="e-score" min="0.02" max="0.5" step="0.01" value="0.05"> <span class="v">0.05</span></label>
+    <label>falloff <input type="range" id="e-sfalloff" min="0.1" max="1" step="0.01" value="0.32"> <span class="v">0.32</span></label>
+    <label>core dark <input type="range" id="e-scoredark" min="0" max="1" step="0.01" value="1"> <span class="v">1</span></label>
+    <hr class="sep">
+    <div class="cat">reflection</div>
+    <label>sharpness <input type="range" id="e-rsharp" min="0" max="0.3" step="0.005" value="0.02"> <span class="v">0.02</span></label>
+    <label>pos X <input type="range" id="e-rposX" min="0" max="4096" step="10" value="2400"> <span class="v">2400</span></label>
+    <label>pos Y <input type="range" id="e-rposY" min="0" max="2048" step="10" value="950"> <span class="v">950</span></label>
+    <label>scale <input type="range" id="e-rscale" min="0.3" max="2" step="0.05" value="0.8"> <span class="v">0.8</span></label>
+    <label>opacity <input type="range" id="e-ropacity" min="0" max="1" step="0.01" value="0.2"> <span class="v">0.2</span></label>
+    <hr class="sep">
+    <div class="cat">rotation</div>
+    <label>auto <input type="range" id="e-rotspeed" min="0" max="0.02" step="0.001" value="0.003"> <span class="v">0.003</span></label>
+    <label>manual <input type="range" id="e-rotY" min="0" max="6.28" step="0.01" value="0"> <span class="v">0</span></label>
+    <button id="e-pause" style="margin-bottom:6px">pause</button>
+    <hr class="sep">
+    <button id="e-copy">copy values</button>
+</div>
 <div class="layout">
     <div class="left">
         <canvas id="three-canvas"></canvas>
@@ -659,8 +724,10 @@
     }
 }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const canvas = document.getElementById('three-canvas');
@@ -670,7 +737,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xffffff);
 
 const camera = new THREE.PerspectiveCamera(35, leftPanel.clientWidth / leftPanel.clientHeight, 0.1, 100);
-camera.position.set(-7.44, 1.23, 1.61);
+camera.position.set(-9.83, 1.50, 1.59);
 camera.lookAt(0, 1, 0);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -679,8 +746,82 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.target.set(0, 1, 0);
+controls.enabled = false;
+
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
-scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const envW = 4096, envH = 2048;
+const reflCanvas = document.createElement('canvas');
+reflCanvas.width = envW;
+reflCanvas.height = envH;
+const rCtx = reflCanvas.getContext('2d');
+
+function buildEnvGradient() {
+    const lg = rCtx.createLinearGradient(0, 0, 0, envH);
+    lg.addColorStop(0, '#c8c8c8');
+    lg.addColorStop(0.4, '#a0a0a0');
+    lg.addColorStop(0.6, '#909090');
+    lg.addColorStop(1, '#606060');
+    rCtx.fillStyle = lg;
+    rCtx.fillRect(0, 0, envW, envH);
+    rCtx.fillStyle = 'rgba(255,255,255,0.3)';
+    rCtx.fillRect(200, 100, 1200, 600);
+    rCtx.fillRect(2800, 200, 800, 500);
+}
+
+const reflTex = new THREE.CanvasTexture(reflCanvas);
+reflTex.mapping = THREE.EquirectangularReflectionMapping;
+
+function captureSection(sectionEl) {
+    html2canvas(sectionEl, {
+        backgroundColor: '#ffffff',
+        scale: 1,
+        logging: false,
+    }).then(capturedCanvas => {
+        buildEnvGradient();
+        const posXEl = document.getElementById('e-rposX');
+        const posYEl = document.getElementById('e-rposY');
+        const scaleEl = document.getElementById('e-rscale');
+        const rPosX = posXEl ? parseFloat(posXEl.value) : 2400;
+        const rPosY = posYEl ? parseFloat(posYEl.value) : 950;
+        const rScale = scaleEl ? parseFloat(scaleEl.value) : 0.8;
+        const cw = capturedCanvas.width;
+        const ch = capturedCanvas.height;
+        const targetH = envH * rScale;
+        const scale = targetH / ch;
+        const targetW = cw * scale;
+        const opEl = document.getElementById('e-ropacity');
+        const rOpacity = opEl ? parseFloat(opEl.value) : 1;
+        rCtx.globalAlpha = rOpacity;
+        const y = rPosY - targetH / 2;
+        const offsets = [0, envW/4, envW/2, envW*3/4];
+        offsets.forEach(off => {
+            const x = ((rPosX + off) % envW) - targetW / 2;
+            rCtx.drawImage(capturedCanvas, x, y, targetW, targetH);
+        });
+        rCtx.globalAlpha = 1.0;
+        reflTex.needsUpdate = true;
+        scene.environment = pmremGenerator.fromEquirectangular(reflTex).texture;
+    });
+}
+
+buildEnvGradient();
+scene.environment = pmremGenerator.fromEquirectangular(reflTex).texture;
+
+setTimeout(() => {
+    const firstSection = document.querySelector('.section[data-shape="0"]');
+    captureSection(firstSection);
+}, 500);
+
+THREE.ShaderChunk.envmap_physical_pars_fragment =
+    THREE.ShaderChunk.envmap_physical_pars_fragment.replace(
+        'textureCubeUV( envMap, envMapRotation * reflectVec, roughness )',
+        'textureCubeUV( envMap, envMapRotation * reflectVec, 0.02 )'
+    );
 
 const glassDark = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(30/255, 30/255, 30/255),
@@ -785,17 +926,27 @@ function updateMorph(progress) {
     const from = morphShapes[fromIdx];
     const to = morphShapes[toIdx];
 
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (let i = 0; i < morphMeshes.length; i++) {
         const pos = morphMeshes[i].geometry.attributes.position;
         for (let v = 0; v < 3; v++) {
             const fi = from[i][v], ti = to[i][v];
-            pos.array[v * 3]     = fi[0] + (ti[0] - fi[0]) * t;
-            pos.array[v * 3 + 1] = fi[1] + (ti[1] - fi[1]) * t;
-            pos.array[v * 3 + 2] = fi[2] + (ti[2] - fi[2]) * t;
+            const px = fi[0] + (ti[0] - fi[0]) * t;
+            const py = fi[1] + (ti[1] - fi[1]) * t;
+            const pz = fi[2] + (ti[2] - fi[2]) * t;
+            pos.array[v * 3]     = px;
+            pos.array[v * 3 + 1] = py;
+            pos.array[v * 3 + 2] = pz;
+            minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+            minZ = Math.min(minZ, pz); maxZ = Math.max(maxZ, pz);
         }
         pos.needsUpdate = true;
         morphMeshes[i].geometry.computeVertexNormals();
     }
+    const spanX = (maxX - minX) * 2.5;
+    const spanZ = (maxZ - minZ) * 2.5;
+    shadowPlane.geometry.dispose();
+    shadowPlane.geometry = new THREE.PlaneGeometry(Math.max(spanX, 4), Math.max(spanZ, 1.5));
 }
 
 buildMorphMeshes();
@@ -806,21 +957,39 @@ shadowCanvas.width = 1024;
 shadowCanvas.height = 1024;
 const sCtx = shadowCanvas.getContext('2d');
 
+function sVal(id, def) {
+    const el = document.getElementById(id);
+    return el ? parseFloat(el.value) : def;
+}
+
 function drawShadow() {
     const s = 1024;
+    const dark = sVal('e-sdark', 0.78);
+    const blur = sVal('e-sblur', 38);
+    const sx = sVal('e-sscaleX', 0.65);
+    const sy = sVal('e-sscaleY', 0.85);
+    const lightX = sVal('e-scenterX', 0);
+    const lightY = sVal('e-scenterY', 0);
+    const core = sVal('e-score', 0.1);
+    const falloff = sVal('e-sfalloff', 0.35);
+    const coreDark = sVal('e-scoredark', 1);
     sCtx.clearRect(0, 0, s, s);
-    const cx = s / 2, cy = s / 2;
-    const grad = sCtx.createRadialGradient(cx, cy, 0, cx * 1.3, cy * 0.9, s * 0.35);
-    grad.addColorStop(0, 'rgba(0,0,0,0.7)');
-    grad.addColorStop(0.15, 'rgba(0,0,0,0.56)');
-    grad.addColorStop(0.4, 'rgba(0,0,0,0.28)');
-    grad.addColorStop(0.7, 'rgba(0,0,0,0.07)');
+    const tipX = s / 2;
+    const tipY = s / 2;
+    const endX = tipX + s * lightX;
+    const endY = tipY + s * lightY;
+    const coreR = s * core;
+    const fallR = s * falloff;
+    const grad = sCtx.createRadialGradient(tipX, tipY, coreR, endX, endY, fallR);
+    grad.addColorStop(0, `rgba(0,0,0,${dark * coreDark})`);
+    grad.addColorStop(0.3, `rgba(0,0,0,${dark*0.5})`);
+    grad.addColorStop(0.7, `rgba(0,0,0,${dark*0.15})`);
     grad.addColorStop(1, 'rgba(0,0,0,0)');
     sCtx.save();
-    sCtx.filter = 'blur(30px)';
-    sCtx.translate(cx, cy);
-    sCtx.scale(1.0, 1.0);
-    sCtx.translate(-cx, -cy);
+    sCtx.filter = `blur(${blur}px)`;
+    sCtx.translate(tipX, tipY);
+    sCtx.scale(sx, sy);
+    sCtx.translate(-tipX, -tipY);
     sCtx.fillStyle = grad;
     sCtx.fillRect(0, 0, s, s);
     sCtx.restore();
@@ -831,8 +1000,8 @@ const shadowTex = new THREE.CanvasTexture(shadowCanvas);
 drawShadow();
 
 const shadowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(8, 2),
-    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 1 })
+    new THREE.PlaneGeometry(4.5, 2.5),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.73 })
 );
 shadowPlane.rotation.x = -Math.PI / 2;
 shadowPlane.position.set(0, 0.001, 0);
@@ -857,6 +1026,13 @@ const d3 = new THREE.DirectionalLight(0xffffff, 0.5);
 d3.position.set(0, 3, -6);
 scene.add(d3);
 
+const spot1 = new THREE.PointLight(0xffffff, 8, 12, 2);
+spot1.position.set(-3, 3, 2);
+scene.add(spot1);
+const spot2 = new THREE.PointLight(0xffffff, 5, 10, 2);
+spot2.position.set(2, 2, -3);
+scene.add(spot2);
+
 // Scroll-linked morph + nav
 const sections = document.querySelectorAll('.section[data-shape]');
 const navLinks = document.querySelectorAll('.bottom-nav a');
@@ -874,11 +1050,16 @@ function getScrollProgress() {
     return sections.length - 1;
 }
 
+let currentSectionIdx = 0;
 function updateNav(progress) {
     const activeIdx = Math.round(progress);
     navLinks.forEach((link, i) => {
         link.classList.toggle('active', i === activeIdx);
     });
+    if (activeIdx !== currentSectionIdx) {
+        currentSectionIdx = activeIdx;
+        captureSection(sections[activeIdx]);
+    }
 }
 
 navLinks.forEach(link => {
@@ -896,9 +1077,12 @@ window.addEventListener('scroll', () => {
     updateNav(morphTarget);
 }, { passive: true });
 
+let rotSpeed = 0.003;
+let rotPaused = false;
+
 function animate() {
     requestAnimationFrame(animate);
-    origami.rotation.y += 0.003;
+    origami.rotation.y += rotSpeed;
     shadowPlane.rotation.z = -origami.rotation.y;
 
     if (Math.abs(morphProgress - morphTarget) > 0.0001) {
@@ -906,6 +1090,7 @@ function animate() {
         updateMorph(morphProgress);
     }
 
+    controls.update();
     renderer.render(scene, camera);
 }
 animate();
@@ -914,6 +1099,144 @@ window.addEventListener('resize', () => {
     camera.aspect = leftPanel.clientWidth / leftPanel.clientHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(leftPanel.clientWidth, leftPanel.clientHeight);
+});
+
+// --- Edit mode ---
+let editMode = false;
+const editBtn = document.getElementById('edit-btn');
+const editPanel = document.getElementById('edit-panel');
+
+function toggleEdit() {
+    editMode = !editMode;
+    controls.enabled = editMode;
+    editBtn.classList.toggle('active', editMode);
+    editPanel.style.display = editMode ? 'block' : 'none';
+    if (!editMode) {
+        const v = `camera.position.set(${camera.position.x.toFixed(2)}, ${camera.position.y.toFixed(2)}, ${camera.position.z.toFixed(2)});`;
+        console.log(v);
+    }
+}
+
+editBtn.addEventListener('click', toggleEdit);
+
+let dragOffset = null;
+editPanel.addEventListener('mousedown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+    dragOffset = { x: e.clientX - editPanel.offsetLeft, y: e.clientY - editPanel.offsetTop };
+});
+window.addEventListener('mousemove', (e) => {
+    if (!dragOffset) return;
+    editPanel.style.left = (e.clientX - dragOffset.x) + 'px';
+    editPanel.style.top = (e.clientY - dragOffset.y) + 'px';
+});
+window.addEventListener('mouseup', () => { dragOffset = null; });
+window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'c' || e.key === 'C') toggleEdit();
+});
+
+function sl(id) { return document.getElementById(id); }
+function bindSlider(id, cb) {
+    const el = sl(id);
+    const valEl = el.parentElement.querySelector('.v');
+    el.addEventListener('input', () => { valEl.textContent = el.value; cb(parseFloat(el.value)); });
+}
+
+bindSlider('e-camX', v => { camera.position.x = v; });
+bindSlider('e-camY', v => { camera.position.y = v; });
+bindSlider('e-camZ', v => { camera.position.z = v; });
+
+bindSlider('e-opacity', v => {
+    glassDark.opacity = v; glassLight.opacity = v * 0.75;
+});
+bindSlider('e-roughness', v => {
+    glassDark.roughness = v; glassLight.roughness = v;
+    glassDark.clearcoatRoughness = v; glassLight.clearcoatRoughness = v;
+});
+bindSlider('e-metalness', v => {
+    glassDark.metalness = v; glassLight.metalness = v;
+});
+bindSlider('e-clearcoat', v => {
+    glassDark.clearcoat = v; glassLight.clearcoat = v;
+});
+bindSlider('e-reflectivity', v => {
+    glassDark.reflectivity = v; glassLight.reflectivity = v;
+});
+bindSlider('e-envmap', v => {
+    glassDark.envMapIntensity = v; glassLight.envMapIntensity = v;
+});
+bindSlider('e-color', v => {
+    glassDark.color.setRGB(v/255, v/255, v/255);
+    glassLight.color.setRGB(Math.min(255,v+20)/255, Math.min(255,v+20)/255, Math.min(255,v+20)/255);
+});
+
+bindSlider('e-sopacity', v => { shadowPlane.material.opacity = v; });
+bindSlider('e-ssizeX', v => {
+    shadowPlane.geometry.dispose();
+    shadowPlane.geometry = new THREE.PlaneGeometry(v, parseFloat(sl('e-ssizeY').value));
+});
+bindSlider('e-ssizeY', v => {
+    shadowPlane.geometry.dispose();
+    shadowPlane.geometry = new THREE.PlaneGeometry(parseFloat(sl('e-ssizeX').value), v);
+});
+bindSlider('e-sdark', v => { drawShadow(); });
+bindSlider('e-sblur', v => { drawShadow(); });
+bindSlider('e-sscaleX', v => { drawShadow(); });
+bindSlider('e-sscaleY', v => { drawShadow(); });
+bindSlider('e-scenterX', v => { drawShadow(); });
+bindSlider('e-scenterY', v => { drawShadow(); });
+bindSlider('e-score', v => { drawShadow(); });
+bindSlider('e-sfalloff', v => { drawShadow(); });
+bindSlider('e-scoredark', v => { drawShadow(); });
+
+bindSlider('e-rsharp', v => {
+    THREE.ShaderChunk.envmap_physical_pars_fragment =
+        THREE.ShaderChunk.envmap_physical_pars_fragment.replace(
+            /textureCubeUV\( envMap, envMapRotation \* reflectVec, [\d.]+/,
+            `textureCubeUV( envMap, envMapRotation * reflectVec, ${v}`
+        );
+    glassDark.needsUpdate = true;
+    glassLight.needsUpdate = true;
+});
+bindSlider('e-rotspeed', v => { if (!rotPaused) rotSpeed = v; });
+bindSlider('e-rotY', v => { origami.rotation.y = v; });
+
+document.getElementById('e-pause').addEventListener('click', () => {
+    rotPaused = !rotPaused;
+    if (rotPaused) {
+        rotSpeed = 0;
+        document.getElementById('e-pause').textContent = 'play';
+    } else {
+        rotSpeed = parseFloat(sl('e-rotspeed').value);
+        document.getElementById('e-pause').textContent = 'pause';
+    }
+});
+
+bindSlider('e-rposX', v => { captureSection(sections[currentSectionIdx]); });
+bindSlider('e-rposY', v => { captureSection(sections[currentSectionIdx]); });
+bindSlider('e-rscale', v => { captureSection(sections[currentSectionIdx]); });
+bindSlider('e-ropacity', v => { captureSection(sections[currentSectionIdx]); });
+
+document.getElementById('e-copy').addEventListener('click', () => {
+    const vals = {
+        camera: { x: camera.position.x.toFixed(2), y: camera.position.y.toFixed(2), z: camera.position.z.toFixed(2) },
+        material: {},
+        shadow: {},
+        reflection: {},
+    };
+    ['opacity','roughness','metalness','clearcoat','reflectivity','envmap','color'].forEach(k => {
+        vals.material[k] = sl('e-'+k).value;
+    });
+    ['sopacity','ssizeX','ssizeY','sdark','sblur','sscaleX','sscaleY','scenterX','scenterY','score','sfalloff','scoredark'].forEach(k => {
+        vals.shadow[k.replace(/^s/,'')] = sl('e-'+k).value;
+    });
+    ['rsharp','rposX','rposY','rscale','ropacity'].forEach(k => {
+        vals.reflection[k.replace(/^r/,'')] = sl('e-'+k).value;
+    });
+    vals.rotation = { speed: sl('e-rotspeed').value };
+    navigator.clipboard.writeText(JSON.stringify(vals, null, 2));
+    document.getElementById('e-copy').textContent = 'copied!';
+    setTimeout(() => document.getElementById('e-copy').textContent = 'copy values', 1500);
 });
 </script>
 </body>
