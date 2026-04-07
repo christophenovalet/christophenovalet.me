@@ -683,30 +683,30 @@ const pmremGenerator = new THREE.PMREMGenerator(renderer);
 scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const glassDark = new THREE.MeshPhysicalMaterial({
-    color: 0x111111,
-    opacity: 0.4,
+    color: new THREE.Color(30/255, 30/255, 30/255),
+    opacity: 0.55,
     transparent: true,
     depthWrite: false,
-    roughness: 0.02,
-    metalness: 0.1,
-    clearcoat: 1,
-    clearcoatRoughness: 0.01,
+    roughness: 0.24,
+    metalness: 0.65,
+    clearcoat: 0.77,
+    clearcoatRoughness: 0.24,
     reflectivity: 1,
-    envMapIntensity: 1.8,
+    envMapIntensity: 4.9,
     side: THREE.DoubleSide,
 });
 
 const glassLight = new THREE.MeshPhysicalMaterial({
-    color: 0x222222,
-    opacity: 0.3,
+    color: new THREE.Color(50/255, 50/255, 50/255),
+    opacity: 0.55 * 0.75,
     transparent: true,
     depthWrite: false,
-    roughness: 0.03,
-    metalness: 0.1,
-    clearcoat: 1,
-    clearcoatRoughness: 0.02,
+    roughness: 0.24,
+    metalness: 0.65,
+    clearcoat: 0.77,
+    clearcoatRoughness: 0.24,
     reflectivity: 1,
-    envMapIntensity: 1.8,
+    envMapIntensity: 4.9,
     side: THREE.DoubleSide,
 });
 
@@ -819,7 +819,7 @@ function drawShadow() {
     sCtx.save();
     sCtx.filter = 'blur(30px)';
     sCtx.translate(cx, cy);
-    sCtx.scale(1.6, 1.0);
+    sCtx.scale(1.0, 1.0);
     sCtx.translate(-cx, -cy);
     sCtx.fillStyle = grad;
     sCtx.fillRect(0, 0, s, s);
@@ -831,7 +831,7 @@ const shadowTex = new THREE.CanvasTexture(shadowCanvas);
 drawShadow();
 
 const shadowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(8, 5),
+    new THREE.PlaneGeometry(8, 2),
     new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 1 })
 );
 shadowPlane.rotation.x = -Math.PI / 2;
@@ -840,7 +840,7 @@ scene.add(shadowPlane);
 
 const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(50, 50),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0 })
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0, transparent: true, opacity: 0 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = 0;
