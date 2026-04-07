@@ -32,12 +32,17 @@
     <label>opacity <input type="range" id="s-opacity" min="0" max="1" step="0.01" value="0.7"> <span class="val">0.7</span></label>
     <label>spread X <input type="range" id="s-scaleX" min="0.5" max="3" step="0.05" value="1.6"> <span class="val">1.6</span></label>
     <label>spread Y <input type="range" id="s-scaleY" min="0.5" max="3" step="0.05" value="1.0"> <span class="val">1.0</span></label>
-    <label>size <input type="range" id="s-size" min="2" max="15" step="0.5" value="8"> <span class="val">8</span></label>
+    <label>size X <input type="range" id="s-sizeX" min="2" max="15" step="0.5" value="8"> <span class="val">8</span></label>
+    <label>size Y <input type="range" id="s-sizeY" min="2" max="15" step="0.5" value="5"> <span class="val">5</span></label>
     <label>offset X <input type="range" id="s-offX" min="-2" max="2" step="0.05" value="0"> <span class="val">0</span></label>
     <label>offset Z <input type="range" id="s-offZ" min="-2" max="2" step="0.05" value="0"> <span class="val">0</span></label>
     <label>grad center X <input type="range" id="s-gcx" min="0.5" max="1.5" step="0.05" value="1.3"> <span class="val">1.3</span></label>
     <label>grad center Y <input type="range" id="s-gcy" min="0.5" max="1.5" step="0.05" value="0.9"> <span class="val">0.9</span></label>
     <label>darkness <input type="range" id="s-dark" min="0.1" max="1" step="0.01" value="0.7"> <span class="val">0.7</span></label>
+    <label>blur <input type="range" id="s-blur" min="0" max="80" step="1" value="30"> <span class="val">30</span></label>
+    <hr style="border:none;border-top:1px solid #555;margin:8px 0">
+    <div style="color:#f7931e;margin-bottom:4px">ground</div>
+    <label>ground opacity <input type="range" id="g-opacity" min="0" max="1" step="0.01" value="1"> <span class="val">1</span></label>
     <hr style="border:none;border-top:1px solid #555;margin:8px 0">
     <div style="color:#f7931e;margin-bottom:4px">material</div>
     <label>opacity <input type="range" id="m-opacity" min="0.05" max="1" step="0.01" value="0.4"> <span class="val">0.4</span></label>
@@ -47,6 +52,11 @@
     <label>reflectivity <input type="range" id="m-reflectivity" min="0" max="1" step="0.01" value="1"> <span class="val">1</span></label>
     <label>envMap <input type="range" id="m-envmap" min="0" max="5" step="0.1" value="1.8"> <span class="val">1.8</span></label>
     <label>color <input type="range" id="m-color" min="0" max="255" step="1" value="17"> <span class="val">17</span></label>
+    <hr style="border:none;border-top:1px solid #555;margin:8px 0">
+    <div style="color:#f7931e;margin-bottom:4px">shape</div>
+    <label>faces <input type="range" id="sh-faces" min="3" max="20" step="1" value="5"> <span class="val">5</span></label>
+    <button id="sh-random">random shape</button>
+    <hr style="border:none;border-top:1px solid #555;margin:8px 0">
     <button id="s-copy">copy values</button>
 </div>
 <script type="importmap">
@@ -66,7 +76,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xffffff);
 
 const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(-1.08, 0.37, 7.51);
+camera.position.set(-7.44, 1.23, 1.61);
 camera.lookAt(0, 1, 0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -134,101 +144,180 @@ const glassLight = new THREE.MeshPhysicalMaterial({
     side: THREE.DoubleSide,
 });
 
-// --- Origami shape ---
-// Tip at (0, 0, 0), shape opens upward like the reference image
+// --- Origami shape (dynamic) ---
 const origami = new THREE.Group();
-
-// Left wing - upper face (facing camera more)
-const g1 = new THREE.BufferGeometry();
-g1.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0,        // tip (touches ground)
-    -1.8, 2.6, 0.1, // top-left
-    -0.3, 1.2, -0.8, // fold crease mid
-], 3));
-g1.computeVertexNormals();
-
-// Left wing - lower face
-const g2 = new THREE.BufferGeometry();
-g2.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0,
-    -0.3, 1.2, -0.8,
-    -1.8, 2.6, 0.1,
-], 3));
-g2.computeVertexNormals();
-
-// Right panel - top
-const g3 = new THREE.BufferGeometry();
-g3.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0,
-    -1.8, 2.6, 0.1,
-    0.8, 2.2, 0.5,
-], 3));
-g3.computeVertexNormals();
-
-// Right panel - bottom/right
-const g4 = new THREE.BufferGeometry();
-g4.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0,
-    0.8, 2.2, 0.5,
-    2.0, 0.8, 0.0,
-], 3));
-g4.computeVertexNormals();
-
-// Bottom right face
-const g5 = new THREE.BufferGeometry();
-g5.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0,
-    -0.3, 1.2, -0.8,
-    2.0, 0.8, 0.0,
-], 3));
-g5.computeVertexNormals();
-
-// Connecting face
-const g6 = new THREE.BufferGeometry();
-g6.setAttribute('position', new THREE.Float32BufferAttribute([
-    -0.3, 1.2, -0.8,
-    0.8, 2.2, 0.5,
-    2.0, 0.8, 0.0,
-], 3));
-g6.computeVertexNormals();
-
-const meshes = [
-    new THREE.Mesh(g1, glassLight),
-    new THREE.Mesh(g3, glassDark),
-    new THREE.Mesh(g4, glassLight),
-    new THREE.Mesh(g5, glassDark),
-    new THREE.Mesh(g6, glassLight),
-];
-
-meshes.forEach(m => {
-    m.castShadow = true;
-    m.receiveShadow = true;
-    origami.add(m);
-});
-
 scene.add(origami);
+
+function clearOrigami() {
+    while (origami.children.length) {
+        const m = origami.children[0];
+        m.geometry.dispose();
+        origami.remove(m);
+    }
+}
+
+function addFace(v0, v1, v2, mat) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([...v0, ...v1, ...v2], 3));
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    origami.add(mesh);
+}
+
+function buildDefaultShape() {
+    clearOrigami();
+    addFace([0,0,0], [-1.8,2.6,0.1], [-0.3,1.2,-0.8], glassLight);
+    addFace([0,0,0], [-1.8,2.6,0.1], [0.8,2.2,0.5], glassDark);
+    addFace([0,0,0], [0.8,2.2,0.5], [2.0,0.8,0.0], glassLight);
+    addFace([0,0,0], [-0.3,1.2,-0.8], [2.0,0.8,0.0], glassDark);
+    addFace([-0.3,1.2,-0.8], [0.8,2.2,0.5], [2.0,0.8,0.0], glassLight);
+}
+
+function randRange(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+function buildRandomShape(faceCount) {
+    clearOrigami();
+    const tip = [0, 0, 0];
+    const points = [];
+    for (let i = 0; i < faceCount + 1; i++) {
+        const angle = (i / (faceCount + 1)) * Math.PI * 2 + randRange(-0.3, 0.3);
+        const r = randRange(0.8, 2.2);
+        const h = randRange(0.5, 3.0);
+        points.push([
+            Math.cos(angle) * r,
+            h,
+            Math.sin(angle) * r,
+        ]);
+    }
+    for (let i = 0; i < faceCount; i++) {
+        const mat = i % 2 === 0 ? glassDark : glassLight;
+        addFace(tip, points[i], points[i + 1], mat);
+    }
+    // cap faces between non-adjacent points for more complexity
+    if (faceCount > 4) {
+        for (let i = 0; i < Math.floor(faceCount / 3); i++) {
+            const a = Math.floor(Math.random() * points.length);
+            const b = (a + Math.floor(randRange(2, points.length / 2))) % points.length;
+            const c = (b + Math.floor(randRange(1, points.length / 3))) % points.length;
+            const mat = i % 2 === 0 ? glassLight : glassDark;
+            addFace(points[a], points[b], points[c], mat);
+        }
+    }
+}
+
+// --- Scroll morph system ---
+const MORPH_SHAPE_COUNT = 8;
+const MORPH_FACE_COUNT = 5;
+let morphShapes = [];
+let morphMeshes = [];
+let morphProgress = 0;
+let morphTarget = 0;
+
+function generateShapeVertices(faceCount) {
+    const tip = [0, 0, 0];
+    const points = [];
+    for (let i = 0; i < faceCount + 1; i++) {
+        const angle = (i / (faceCount + 1)) * Math.PI * 2 + randRange(-0.4, 0.4);
+        const r = randRange(0.6, 2.4);
+        const h = randRange(0.4, 3.2);
+        points.push([Math.cos(angle) * r, h, Math.sin(angle) * r]);
+    }
+    const faces = [];
+    for (let i = 0; i < faceCount; i++) {
+        faces.push([tip.slice(), points[i].slice(), points[i + 1].slice()]);
+    }
+    return faces;
+}
+
+// Default shape as first keyframe
+morphShapes.push([
+    [[0,0,0], [-1.8,2.6,0.1], [-0.3,1.2,-0.8]],
+    [[0,0,0], [-1.8,2.6,0.1], [0.8,2.2,0.5]],
+    [[0,0,0], [0.8,2.2,0.5], [2.0,0.8,0.0]],
+    [[0,0,0], [-0.3,1.2,-0.8], [2.0,0.8,0.0]],
+    [[-0.3,1.2,-0.8], [0.8,2.2,0.5], [2.0,0.8,0.0]],
+]);
+for (let i = 1; i < MORPH_SHAPE_COUNT; i++) {
+    morphShapes.push(generateShapeVertices(MORPH_FACE_COUNT));
+}
+
+function buildMorphMeshes() {
+    clearOrigami();
+    morphMeshes = [];
+    const shape = morphShapes[0];
+    for (let i = 0; i < shape.length; i++) {
+        const [v0, v1, v2] = shape[i];
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute([...v0, ...v1, ...v2], 3));
+        geo.computeVertexNormals();
+        const mat = i % 2 === 0 ? glassDark : glassLight;
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        origami.add(mesh);
+        morphMeshes.push(mesh);
+    }
+}
+
+function updateMorph(progress) {
+    const maxIdx = morphShapes.length - 1;
+    const p = Math.max(0, Math.min(maxIdx, progress));
+    const fromIdx = Math.min(Math.floor(p), maxIdx);
+    const toIdx = Math.min(fromIdx + 1, maxIdx);
+    const t = p - fromIdx;
+    const from = morphShapes[fromIdx];
+    const to = morphShapes[toIdx];
+
+    for (let i = 0; i < morphMeshes.length; i++) {
+        const pos = morphMeshes[i].geometry.attributes.position;
+        for (let v = 0; v < 3; v++) {
+            const fi = from[i][v], ti = to[i][v];
+            pos.array[v * 3]     = fi[0] + (ti[0] - fi[0]) * t;
+            pos.array[v * 3 + 1] = fi[1] + (ti[1] - fi[1]) * t;
+            pos.array[v * 3 + 2] = fi[2] + (ti[2] - fi[2]) * t;
+        }
+        pos.needsUpdate = true;
+        morphMeshes[i].geometry.computeVertexNormals();
+    }
+}
+
+buildMorphMeshes();
+
+window.addEventListener('wheel', (e) => {
+    if (camMode) return;
+    e.preventDefault();
+    morphTarget += e.deltaY * 0.003;
+    morphTarget = Math.max(0, Math.min(morphShapes.length - 1, morphTarget));
+}, { passive: false });
 
 // --- Contact shadow texture (canvas generated) ---
 const shadowCanvas = document.createElement('canvas');
 shadowCanvas.width = 512;
 shadowCanvas.height = 512;
 
-function updateShadowTexture(darkness, gcx, gcy, scaleX, scaleY) {
-    const size = 512;
+function updateShadowTexture(darkness, gcx, gcy, scaleX, scaleY, blur) {
+    const size = 1024;
+    shadowCanvas.width = size;
+    shadowCanvas.height = size;
     const ctx = shadowCanvas.getContext('2d');
     ctx.clearRect(0, 0, size, size);
     const cx = size / 2;
     const cy = size / 2;
 
-    const grad = ctx.createRadialGradient(cx, cy, 0, cx * gcx, cy * gcy, size * 0.5);
+    // Draw a tighter, harder core shape
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx * gcx, cy * gcy, size * 0.35);
     grad.addColorStop(0, `rgba(0, 0, 0, ${darkness})`);
-    grad.addColorStop(0.08, `rgba(0, 0, 0, ${darkness * 0.7})`);
-    grad.addColorStop(0.2, `rgba(0, 0, 0, ${darkness * 0.35})`);
-    grad.addColorStop(0.45, `rgba(0, 0, 0, ${darkness * 0.11})`);
-    grad.addColorStop(0.75, `rgba(0, 0, 0, ${darkness * 0.02})`);
+    grad.addColorStop(0.15, `rgba(0, 0, 0, ${darkness * 0.8})`);
+    grad.addColorStop(0.4, `rgba(0, 0, 0, ${darkness * 0.4})`);
+    grad.addColorStop(0.7, `rgba(0, 0, 0, ${darkness * 0.1})`);
     grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
     ctx.save();
+    ctx.filter = `blur(${blur}px)`;
     ctx.translate(cx, cy);
     ctx.scale(scaleX, scaleY);
     ctx.translate(-cx, -cy);
@@ -240,7 +329,7 @@ function updateShadowTexture(darkness, gcx, gcy, scaleX, scaleY) {
 }
 
 const shadowTex = new THREE.CanvasTexture(shadowCanvas);
-updateShadowTexture(0.7, 1.3, 0.9, 1.6, 1.0);
+updateShadowTexture(0.7, 1.3, 0.9, 1.6, 1.0, 30);
 
 const shadowPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(8, 5),
@@ -257,7 +346,7 @@ scene.add(shadowPlane);
 
 // --- Shadow sliders ---
 const sliders = {};
-['opacity', 'scaleX', 'scaleY', 'size', 'offX', 'offZ', 'gcx', 'gcy', 'dark'].forEach(id => {
+['opacity', 'scaleX', 'scaleY', 'sizeX', 'sizeY', 'offX', 'offZ', 'gcx', 'gcy', 'dark', 'blur'].forEach(id => {
     const el = document.getElementById('s-' + id);
     const valEl = el.parentElement.querySelector('.val');
     sliders[id] = el;
@@ -270,16 +359,18 @@ const sliders = {};
 function applyShadowParams() {
     const sx = parseFloat(sliders.scaleX.value);
     const sy = parseFloat(sliders.scaleY.value);
-    const sz = parseFloat(sliders.size.value);
+    const szX = parseFloat(sliders.sizeX.value);
+    const szY = parseFloat(sliders.sizeY.value);
     const gcx = parseFloat(sliders.gcx.value);
     const gcy = parseFloat(sliders.gcy.value);
     const dark = parseFloat(sliders.dark.value);
     const offX = parseFloat(sliders.offX.value);
     const offZ = parseFloat(sliders.offZ.value);
 
-    updateShadowTexture(dark, gcx, gcy, sx, sy);
+    const blur = parseFloat(sliders.blur.value);
+    updateShadowTexture(dark, gcx, gcy, sx, sy, blur);
     shadowPlane.geometry.dispose();
-    shadowPlane.geometry = new THREE.PlaneGeometry(sz, sz * 0.625);
+    shadowPlane.geometry = new THREE.PlaneGeometry(szX, szY);
     shadowPlane.position.set(offX, 0.001, offZ);
 }
 
@@ -318,6 +409,30 @@ function applyMatParams() {
     });
 }
 
+// --- Ground slider ---
+const gOpacity = document.getElementById('g-opacity');
+const gOpacityVal = gOpacity.parentElement.querySelector('.val');
+gOpacity.addEventListener('input', () => {
+    gOpacityVal.textContent = gOpacity.value;
+    ground.material.opacity = parseFloat(gOpacity.value);
+});
+
+// --- Shape controls ---
+const facesSlider = document.getElementById('sh-faces');
+const facesVal = facesSlider.parentElement.querySelector('.val');
+facesSlider.addEventListener('input', () => {
+    facesVal.textContent = facesSlider.value;
+    buildRandomShape(parseInt(facesSlider.value));
+});
+
+document.getElementById('sh-random').addEventListener('click', () => {
+    buildRandomShape(parseInt(facesSlider.value));
+});
+
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'c' || e.key === 'C') camBtn.click();
+});
+
 document.getElementById('s-copy').addEventListener('click', () => {
     const vals = { shadow: {}, material: {} };
     Object.entries(sliders).forEach(([k, el]) => vals.shadow[k] = el.value);
@@ -334,6 +449,8 @@ const ground = new THREE.Mesh(
         color: 0xffffff,
         roughness: 0.3,
         metalness: 0,
+        transparent: true,
+        opacity: 1,
     })
 );
 ground.rotation.x = -Math.PI / 2;
@@ -371,8 +488,11 @@ scene.add(rimLight);
 function animate() {
     requestAnimationFrame(animate);
     origami.rotation.y += 0.003;
-    // Shadow follows rotation
     shadowPlane.rotation.z = -origami.rotation.y;
+    if (!camMode && Math.abs(morphProgress - morphTarget) > 0.0001) {
+        morphProgress += (morphTarget - morphProgress) * 0.08;
+        updateMorph(morphProgress);
+    }
     controls.update();
     renderer.render(scene, camera);
 }
